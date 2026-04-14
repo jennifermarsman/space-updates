@@ -1,0 +1,118 @@
+name: Provision Azure resources
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Azure resource group name
+        required: true
+        default: rg-space-nerd-family-artemis
+      location:
+        description: Azure region for the Function App and Azure OpenAI resources
+        required: true
+        default: eastus2
+
+permissions:
+  contents: read
+
+env:
+  AZURE_FUNCTIONAPP_NAME: space-nerd-family
+  AZURE_STORAGE_ACCOUNT: stspacenerdb94f8b12
+  AZURE_OPENAI_NAME: space-nerd-family-oai-b94f8b12
+  AZURE_OPENAI_DEPLOYMENT: artemis-kid-summary
+  AZURE_OPENAI_MODEL: gpt-5.4-mini
+  AZURE_OPENAI_MODEL_VERSION: "2026-03-17"
+  AZURE_OPENAI_API_VERSION: "2024-10-21"
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Create resource group
+        run: |
+          az group create \
+            --name "${{ inputs.resource_group }}" \
+            --location "${{ inputs.location }}"
+
+      - name: Create Azure OpenAI deployment
+        run: |
+          az cognitiveservices account create \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_OPENAI_NAME}" \
+            --location "${{ inputs.location }}" \
+            --kind OpenAI \
+            --sku S0 \
+            --custom-domain "${AZURE_OPENAI_NAME}"
+
+          az cognitiveservices account deployment create \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_OPENAI_NAME}" \
+            --deployment-name "${AZURE_OPENAI_DEPLOYMENT}" \
+            --model-name "${AZURE_OPENAI_MODEL}" \
+            --model-version "${AZURE_OPENAI_MODEL_VERSION}" \
+            --model-format OpenAI \
+            --sku-name GlobalStandard \
+            --sku-capacity 10
+
+      - name: Create Function App
+        run: |
+          az storage account create \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_STORAGE_ACCOUNT}" \
+            --location "${{ inputs.location }}" \
+            --sku Standard_LRS \
+            --kind StorageV2 \
+            --https-only true \
+            --min-tls-version TLS1_2
+
+          az functionapp create \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_FUNCTIONAPP_NAME}" \
+            --consumption-plan-location "${{ inputs.location }}" \
+            --runtime node \
+            --runtime-version 20 \
+            --functions-version 4 \
+            --storage-account "${AZURE_STORAGE_ACCOUNT}" \
+            --os-type Linux
+
+      - name: Configure Function App settings
+        run: |
+          OPENAI_KEY=$(az cognitiveservices account keys list \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_OPENAI_NAME}" \
+            --query key1 \
+            --output tsv)
+
+          REFRESH_TOKEN=$(openssl rand -hex 32)
+          echo "::add-mask::${REFRESH_TOKEN}"
+          SITE_ID=$(az functionapp show \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_FUNCTIONAPP_NAME}" \
+            --query id \
+            --output tsv)
+
+          az resource update \
+            --ids "${SITE_ID}" \
+            --set properties.httpsOnly=true
+
+          az functionapp config appsettings set \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${AZURE_FUNCTIONAPP_NAME}" \
+            --settings \
+              AZURE_OPENAI_ENDPOINT="https://${AZURE_OPENAI_NAME}.openai.azure.com" \
+              AZURE_OPENAI_API_KEY="${OPENAI_KEY}" \
+              AZURE_OPENAI_DEPLOYMENT="${AZURE_OPENAI_DEPLOYMENT}" \
+              AZURE_OPENAI_API_VERSION="${AZURE_OPENAI_API_VERSION}" \
+              REFRESH_TOKEN="${REFRESH_TOKEN}" \
+              FUNCTIONS_WORKER_RUNTIME=node \
+              AzureWebJobsFeatureFlags=EnableWorkerIndexing \
+              SCM_DO_BUILD_DURING_DEPLOYMENT=true \
+              WEBSITE_NODE_DEFAULT_VERSION=~20
+
+          echo "Configured ${AZURE_FUNCTIONAPP_NAME}. Retrieve REFRESH_TOKEN from Function App settings if you need to call /api/refresh."

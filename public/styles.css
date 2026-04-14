@@ -1,0 +1,196 @@
+:root {
+  color-scheme: dark;
+  --bg: #071129;
+  --panel: #111d3f;
+  --panel-bright: #19295a;
+  --text: #f5f8ff;
+  --muted: #b9c8f3;
+  --accent: #ffd166;
+  --accent-blue: #7bdff2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 10%, rgba(123, 223, 242, 0.25), transparent 28rem),
+    radial-gradient(circle at 85% 0%, rgba(255, 209, 102, 0.18), transparent 22rem),
+    var(--bg);
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px);
+  background-position: 0 0, 40px 60px;
+  background-size: 120px 120px, 180px 180px;
+}
+
+.hero,
+main,
+footer {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: center;
+  padding: 56px 0 28px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent-blue);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  max-width: 780px;
+  margin-bottom: 16px;
+  font-size: clamp(2.4rem, 8vw, 5.6rem);
+  line-height: 0.92;
+}
+
+h2 {
+  margin: 42px 0 18px;
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+}
+
+.intro {
+  max-width: 700px;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.mission-card,
+.status,
+.update-card,
+.gallery-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(25, 41, 90, 0.9), rgba(17, 29, 63, 0.9));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+.mission-card {
+  padding: 24px;
+}
+
+.moon {
+  display: block;
+  margin-bottom: 18px;
+  font-size: 4rem;
+}
+
+.mission-card p,
+.status p,
+.update-card p,
+footer p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.status p {
+  margin: 0;
+}
+
+.updates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.update-card {
+  overflow: hidden;
+}
+
+.update-card img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  background: var(--panel-bright);
+}
+
+.card-content {
+  padding: 22px;
+}
+
+.meta {
+  font-size: 0.9rem;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.gallery-card {
+  overflow: hidden;
+  margin: 0;
+}
+
+.gallery-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.gallery-card figcaption {
+  padding: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+footer {
+  padding: 44px 0;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 34px;
+  }
+
+  .status {
+    display: block;
+  }
+}

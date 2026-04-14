@@ -1,0 +1,22 @@
+{
+  "name": "space-nerd-family",
+  "version": "1.0.0",
+  "description": "Child-friendly Artemis II mission update website for Azure App Service.",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "check": "node --check src/server.js && node --check src/updateService.js && node --check src/refresh.js && node --check src/functions/spaceUpdates.js && node --check public/app.js",
+    "predeploy": "npm run check",
+    "start": "node src/server.js",
+    "refresh": "node src/refresh.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.12.0",
+    "@azure/storage-blob": "^12.31.0",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3",
+    "rss-parser": "^3.13.0"
+  }
+}
